@@ -19,7 +19,14 @@ get_disk_usage() {
     }'
 }
 
+get_top_cpu(){
+    echo "Top 5 processes using CPU:"
+    top -bn1 -o %CPU |awk '/PID/ {found=1} found' | head -n 6
+}
+
+
 
 get_cpu_usage
 get_memory_usage
 get_disk_usage
+get_top_cpu
