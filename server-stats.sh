@@ -1,5 +1,7 @@
 #!/bin/bash
 
+#-----------------------------------------------Executions----------------------------------------------------------
+
 get_cpu_usage(){   
     echo "Cpu Usage"
     mpstat 1 1 | awk '$NF ~ /^[0-9.]+$/ && /all/ { printf "%.1f%% used\n", 100 - $NF }' | head -1
@@ -24,9 +26,29 @@ get_top_cpu(){
     top -bn1 -o %CPU |awk '/PID/ {found=1} found' | head -n 6
 }
 
+get_top_mem(){
+    echo "Top 5 processes using Memory:"
+    top -bn1 -o %MEM |awk '/PID/ {found=1} found' | head -n 6
+}
 
+spacer(){
+    echo "
+    --------------------------------------------------------
+    "
+}
+
+
+
+
+#-----------------------------------------------Output----------------------------------------------------------
 
 get_cpu_usage
+spacer
 get_memory_usage
+spacer
 get_disk_usage
+spacer
 get_top_cpu
+spacer
+get_memory_usage
+spacer
