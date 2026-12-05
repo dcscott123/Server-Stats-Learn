@@ -2,20 +2,27 @@
 
 #-----------------------------------------------Functions----------------------------------------------------------
 
+get_header() {
+    echo "Server Stats Report:"
+    echo "Hostname: $(hostname)"
+    echo "Date:     $(date '+%Y-%m-%d %H:%M:%S')"
+    echo "Uptime:   $(uptime -p)"
+}
+
 #Displays CPU usage in %
-get_cpu_usage(){   
-    echo "Cpu Usage"
+show_cpu_usage(){   
+    echo "Cpu Usage:"
     mpstat 1 1 | awk '$NF ~ /^[0-9.]+$/ && /all/ { printf "%.1f%% used\n", 100 - $NF }' | head -1
 }
 
 #Displays Memory usage in %
-get_memory_usage() {
+show_memory_usage() {
     pct=$(free -m | awk 'NR==2 { printf "%.2f", $3*100/$2 }')
     free -h | awk -v p="$pct" 'NR==2 { printf "Memory Usage: %s/%s (%s%%)\n", $3, $2, p }'
 }
 
 #Displays disk usage and shows warning message if over 90%
-get_disk_usage() {
+show_disk_usage() {
     echo "Disk Usage:"
     df -hP -x tmpfs -x devtmpfs -x squashfs -x overlay | awk 'NR>1 {
         use = $5 + 0                      # "42%" becomes 42
@@ -25,7 +32,7 @@ get_disk_usage() {
 }
 
 #Finds top 5 CPU and Memory processes
-get_top(){
+show_top_processes(){
     echo "Top 5 processes using CPU:"
     top -bn1 -o %CPU |awk '/PID/ {found=1} found' | head -n 6
     spacer
@@ -35,15 +42,13 @@ get_top(){
 
 #Added to increase readability
 spacer(){
-    echo "
-    --------------------------------------------------------
-    "
+    printf '\n%s\n\n' "--------------------------------------------------------"
 }
 
 #-----------------------------------------------Output----------------------------------------------------------
 
 #Loops in spacer between outputs
-for fn in get_cpu_usage get_memory_usage get_disk_usage get_top; do
+for fn in get_header show_cpu_usage show_memory_usage show_disk_usage show_top_processes; do
     "$fn"
     spacer
 done
